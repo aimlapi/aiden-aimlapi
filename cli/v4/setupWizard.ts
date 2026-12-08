@@ -203,6 +203,16 @@ export const PROVIDERS: ProviderOption[] = [
     defaultModel: providerMainDefault('together'),
     models: [...PROVIDER_MODEL_POLICIES.together.curatedModels],
   },
+  {
+    id: 'aimlapi',
+    shortLabel: 'AI/ML API',
+    label: 'AI/ML API — GPT, Claude, Gemini, DeepSeek and more with one key; usage billed',
+    kind: 'key',
+    envVar: 'AIMLAPI_API_KEY',
+    keyUrl: 'https://aimlapi.com/app/keys',
+    defaultModel: providerMainDefault('aimlapi'),
+    models: [...PROVIDER_MODEL_POLICIES.aimlapi.curatedModels],
+  },
   // ── Subscription sign-ins ──
   {
     id: 'chatgpt-plus',

@@ -617,6 +617,82 @@ export const MODEL_CATALOG: ModelEntry[] = [
     tier: 'standard',
   },
 
+  // ─── aimlapi ─────────────────────────────────────────────────────────────
+  // AI/ML API (https://api.aimlapi.com/v1). Curated from the live catalog
+  // (GET /v1/models?include=all, rows with type=openai/chat-completions);
+  // every entry advertises tools + streaming. GPT-5.4 Mini is the default:
+  // tools, vision and streaming at a small-model price.
+  {
+    id: 'openai/gpt-5.4-mini',
+    displayName: 'GPT-5.4 Mini (via AI/ML API)',
+    providerId: 'aimlapi',
+    contextLength: 400_000,
+    supportsToolCalling: true,
+    supportsVision: true,
+    supportsReasoning: true,
+    pricing: { inputPerM: 1.587, outputPerM: 9.522 },
+    isDefault: true,
+    tier: 'standard',
+    creator: 'OpenAI',
+    hostedBy: 'AI/ML API',
+  },
+  {
+    id: 'openai/gpt-5.4-nano',
+    displayName: 'GPT-5.4 Nano (via AI/ML API)',
+    providerId: 'aimlapi',
+    contextLength: 400_000,
+    supportsToolCalling: true,
+    supportsVision: true,
+    supportsReasoning: true,
+    pricing: { inputPerM: 0.2116, outputPerM: 1.3225 },
+    isDefault: false,
+    tier: 'small',
+    creator: 'OpenAI',
+    hostedBy: 'AI/ML API',
+  },
+  {
+    id: 'anthropic/claude-sonnet-4.6',
+    displayName: 'Claude Sonnet 4.6 (via AI/ML API)',
+    providerId: 'aimlapi',
+    contextLength: 200_000,
+    supportsToolCalling: true,
+    supportsVision: true,
+    supportsReasoning: true,
+    pricing: { inputPerM: 3.174, outputPerM: 15.87 },
+    isDefault: false,
+    tier: 'flagship',
+    creator: 'Anthropic',
+    hostedBy: 'AI/ML API',
+  },
+  {
+    id: 'deepseek/deepseek-v4-flash',
+    displayName: 'DeepSeek V4 Flash (via AI/ML API)',
+    providerId: 'aimlapi',
+    contextLength: 1_000_000,
+    supportsToolCalling: true,
+    supportsVision: false,
+    supportsReasoning: true,
+    pricing: { inputPerM: 0.15, outputPerM: 0.6 },
+    isDefault: false,
+    tier: 'small',
+    creator: 'DeepSeek',
+    hostedBy: 'AI/ML API',
+  },
+  {
+    id: 'google/gemini-2.5-pro',
+    displayName: 'Gemini 2.5 Pro (via AI/ML API)',
+    providerId: 'aimlapi',
+    contextLength: 1_000_000,
+    supportsToolCalling: true,
+    supportsVision: true,
+    supportsReasoning: true,
+    pricing: { inputPerM: 1.25, outputPerM: 10.0 },
+    isDefault: false,
+    tier: 'flagship',
+    creator: 'Google',
+    hostedBy: 'AI/ML API',
+  },
+
   // ─── together ────────────────────────────────────────────────────────────
   // openai/gpt-oss-120b is the Together default — tool-calling capable and
   // available at Build Tier 0. Replaces Qwen3-235B-…-tput, which is gated

@@ -39,6 +39,19 @@ export const PROVIDER_MODEL_POLICIES: Readonly<Record<string, ProviderModelPolic
         'meta-llama/Llama-3.3-70B-Instruct-Turbo',
       ]),
     }),
+    // AI/ML API — OpenAI-compatible aggregator. Ids are chat-completions
+    // models from https://api.aimlapi.com/v1/models with tools + streaming.
+    aimlapi: Object.freeze({
+      mainDefault: 'openai/gpt-5.4-mini',
+      auxiliaryDefault: 'openai/gpt-5.4-nano',
+      curatedModels: Object.freeze([
+        'openai/gpt-5.4-mini',
+        'openai/gpt-5.4-nano',
+        'anthropic/claude-sonnet-4.6',
+        'deepseek/deepseek-v4-flash',
+        'google/gemini-2.5-pro',
+      ]),
+    }),
     deepseek: Object.freeze({
       mainDefault: 'deepseek-v4-pro',
       auxiliaryDefault: 'deepseek-v4-flash',

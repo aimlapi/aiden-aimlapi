@@ -99,6 +99,13 @@ function buildRequest(
         method: 'GET',
         headers: { Authorization: `Bearer ${apiKey}` },
       };
+    case 'aimlapi':
+      // /v1/models is public on AI/ML API; /v1/key is the auth-checked route.
+      return {
+        url: 'https://api.aimlapi.com/v1/key',
+        method: 'GET',
+        headers: { Authorization: `Bearer ${apiKey}` },
+      };
     case 'together':
       return {
         url: 'https://api.together.xyz/v1/models',

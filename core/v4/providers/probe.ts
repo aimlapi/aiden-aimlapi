@@ -123,6 +123,9 @@ function buildAuthRequest(o: ProbeOptions): ProbeRequest | null {
       return { url: `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, method: 'GET', headers: {} };
     case 'together':
       return { url: 'https://api.together.xyz/v1/models', method: 'GET', headers: { Authorization: `Bearer ${apiKey}` } };
+    case 'aimlapi':
+      // /v1/models is public; the key itself is exercised by the tool check.
+      return { url: 'https://api.aimlapi.com/v1/models', method: 'GET', headers: { Authorization: `Bearer ${apiKey}` } };
     case 'nvidia':
       return { url: 'https://integrate.api.nvidia.com/v1/models', method: 'GET', headers: { Authorization: `Bearer ${apiKey}` } };
     case 'ollama': {
@@ -184,6 +187,7 @@ function buildToolCheckRequest(o: ProbeOptions): ProbeRequest | null {
     case 'groq':
     case 'openrouter':
     case 'together':
+    case 'aimlapi':
     case 'nvidia':
     case 'custom':
     case 'custom_openai':
@@ -196,6 +200,8 @@ function buildToolCheckRequest(o: ProbeOptions): ProbeRequest | null {
               ? 'https://openrouter.ai/api/v1/chat/completions'
               : o.providerId === 'together'
                 ? 'https://api.together.xyz/v1/chat/completions'
+                : o.providerId === 'aimlapi'
+                ? 'https://api.aimlapi.com/v1/chat/completions'
                 : o.providerId === 'custom_openai' || o.providerId === 'custom'
                   ? `${(o.baseUrl ?? '').replace(/\/+$/, '')}/chat/completions`
                   : 'https://integrate.api.nvidia.com/v1/chat/completions',

@@ -1013,6 +1013,7 @@ export function checkProviderAuth(env: NodeJS.ProcessEnv): CheckResult {
     'GROQ_API_KEY',
     'TOGETHER_API_KEY',
     'OPENROUTER_API_KEY',
+    'AIMLAPI_API_KEY',
     'GEMINI_API_KEY',
     'DEEPSEEK_API_KEY',
     'MISTRAL_API_KEY',

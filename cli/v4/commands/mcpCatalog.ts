@@ -177,6 +177,20 @@ export const MCP_CATALOG: readonly CatalogEntry[] = [
     sourceUrl: 'https://github.com/github/github-mcp-server',
     securityNotes: 'Browser device-code OAuth (no PAT, no secret). Grants access to your GitHub per the scopes you approve. After adding, run `/mcp auth github`.',
   },
+  {
+    slug: 'aimlapi',
+    name: 'AI/ML API (remote)',
+    description: 'Hosted MCP server: web search, crawling, document parsing, social and SEO data, plus chat, image, video and speech models.',
+    transport: 'streamable',
+    auth: 'oauth',
+    baseUrl: 'https://mcp.aimlapi.com/mcp',
+    // No static `oauth` block: the server publishes OAuth metadata, so `/mcp
+    // auth aimlapi` uses the discovery + DCR + loopback PKCE path. Not yet
+    // proven end-to-end from Aiden, so one-tap connect stays off.
+    oauthVerified: false,
+    sourceUrl: 'https://docs.aimlapi.com/quickstart/mcp',
+    securityNotes: 'Browser OAuth sign-in to your AI/ML API account (or an API key as `Authorization: Bearer <key>` in the server headers). Model lookups and account checks are free; generation, chat, embeddings and tool runs are billed pay-as-you-go to that account. After adding, run `/mcp auth aimlapi`.',
+  },
 ] as const;
 
 /** Look up a catalog entry by slug (case-insensitive). */

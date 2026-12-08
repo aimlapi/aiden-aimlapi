@@ -121,8 +121,8 @@ describe('SetupWizard', () => {
     expect(await isFreshInstall(paths)).toBe(false);
   });
 
-  it('PROVIDERS has 18 numbered entries', () => {
-    expect(PROVIDERS).toHaveLength(18);
+  it('PROVIDERS has 19 numbered entries', () => {
+    expect(PROVIDERS).toHaveLength(19);
   });
 
   it('wizard pre-selects Groq as the recommended provider default', async () => {

@@ -8,6 +8,7 @@
 // Priority order:
 //   1. SearxNG (self-hosted, unlimited, Docker on port 8888)
 //   2. Brave Search API (if BRAVE_SEARCH_API_KEY env var set)
+//   2b. AI/ML API web search (opt-in: AIDEN_WEB_SEARCH_AIMLAPI=1 + AIMLAPI_API_KEY)
 //   3. DuckDuckGo Instant Answer API + HTML scrape
 //   4. Wikipedia (always available, good for factual queries)
 //
@@ -363,6 +364,63 @@ async function fetchWeather(query: string, signal?: AbortSignal): Promise<Search
   }
 }
 
+// ── METHOD 2b: AI/ML API web search (opt-in) ─────────────────
+//
+// Paid per call, so it is NOT enabled by AIMLAPI_API_KEY alone (that key may
+// only be meant for chat). The user opts in with AIDEN_WEB_SEARCH_AIMLAPI=1.
+// The endpoint is pinned (no env override) and redirects are refused, so the
+// key is only ever sent to tools.aimlapi.com.
+
+export const AIMLAPI_TOOLS_RUN_URL = 'https://tools.aimlapi.com/v1/tools/run'
+
+export function isAimlapiSearchEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.AIDEN_WEB_SEARCH_AIMLAPI === '1' && !!env.AIMLAPI_API_KEY?.trim()
+}
+
+export async function searchViaAimlapi(
+  query: string,
+  signal?: AbortSignal,
+  env: NodeJS.ProcessEnv = process.env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<SearchResponse | null> {
+  if (!isAimlapiSearchEnabled(env)) return null
+  try {
+    const res = await fetchImpl(AIMLAPI_TOOLS_RUN_URL, {
+      method:   'POST',
+      redirect: 'error',
+      headers: {
+        'Authorization': `Bearer ${env.AIMLAPI_API_KEY!.trim()}`,
+        'Content-Type':  'application/json',
+        'Accept':        'application/json',
+      },
+      body:   JSON.stringify({ tool: 'web/search', input: { query, max_results: 8 } }),
+      signal: requestSignal(SEARCH_TIMEOUT, signal),
+    })
+    if (!res.ok) {
+      debugWarn(`[webSearch] AI/ML API returned ${res.status}`)
+      return null
+    }
+    const data = await res.json() as any
+    if (data?.is_error || data?.status !== 'completed') return null
+    const hits = Array.isArray(data?.output?.results) ? data.output.results : []
+    if (hits.length === 0) return null
+
+    const results: SearchResult[] = (hits as any[]).map(r => ({
+      title:   r.title   || '',
+      url:     r.url     || '',
+      snippet: r.snippet || '',
+      source:  'aimlapi',
+    }))
+    const lines  = results.map(r => `**${r.title}**\n${r.snippet}\n${r.url}`)
+    const output = `[AI/ML API Search Results for "${query}"]\n\n${lines.join('\n\n')}`
+    debugLog(`[webSearch] AI/ML API: ${results.length} results`)
+    return { success: true, output, method: 'aimlapi', results }
+  } catch (e: any) {
+    debugWarn(`[webSearch] AI/ML API failed: ${e.message}`)
+    return null
+  }
+}
+
 // ── Main exported function ────────────────────────────────────
 
 export async function reliableWebSearch(query: string, signal?: AbortSignal): Promise<{ success: boolean; output: string; error?: string }> {
@@ -399,6 +457,15 @@ export async function reliableWebSearch(query: string, signal?: AbortSignal): Pr
     }
   } else {
     debugLog(`[webSearch] Brave skipped — no API key (cached)`)
+  }
+
+  // Method 2b — AI/ML API (opt-in only; paid per call)
+  if (isAimlapiSearchEnabled()) {
+    const aimlResult = await searchViaAimlapi(query, signal)
+    if (aimlResult) {
+      debugLog(`[webSearch] ✓ AI/ML API succeeded`)
+      return { success: true, output: aimlResult.output.slice(0, 10000) }
+    }
   }
 
   // Method 3 — DDG

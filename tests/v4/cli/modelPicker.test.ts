@@ -75,11 +75,11 @@ describe('runModelPicker', () => {
     expect(result).toBeNull();
   });
 
-  it('interactive picker shows all 18 providers + Cancel row', async () => {
+  it('interactive picker shows all 19 providers + Cancel row', async () => {
     const select = vi.fn(async (opts: any) => {
       if (isStage1(opts.message)) {
-        // 18 providers + a Cancel row = 19 stage-1 rows.
-        expect(opts.choices.length).toBe(19);
+        // 19 providers + a Cancel row = 20 stage-1 rows.
+        expect(opts.choices.length).toBe(20);
         return 'groq';
       }
       return 'llama-3.3-70b-versatile';

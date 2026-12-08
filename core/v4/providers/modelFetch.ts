@@ -265,6 +265,54 @@ async function fetchTogetherModels(
   });
 }
 
+interface AimlapiRawModel {
+  id?: string;
+  type?: string;
+  info?: { name?: string; developer?: string; contextLength?: number };
+  capabilities?: string[];
+}
+
+/**
+ * AI/ML API lists every endpoint a model is reachable through as its own row
+ * (chat-completions, responses, images, ...). Only `openai/chat-completions`
+ * rows are usable by the chat_completions adapter; ids are de-duplicated and
+ * models without `tools` are marked incompatible with the agent loop.
+ */
+async function fetchAimlapiModels(
+  o: Required<Pick<FetchOptions, 'apiKey' | 'timeoutMs' | 'fetchImpl'>>,
+  includeIncompatible: boolean,
+): Promise<RawModel[]> {
+  const { response, body } = await fetchJson(
+    'aimlapi',
+    'https://api.aimlapi.com/v1/models?include=all',
+    { headers: { Authorization: `Bearer ${o.apiKey}` } },
+    o.timeoutMs,
+    o.fetchImpl,
+  );
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const list = ((body as { data?: AimlapiRawModel[] }).data ?? []) as AimlapiRawModel[];
+  const seen = new Set<string>();
+  const out: RawModel[] = [];
+  for (const model of list) {
+    if (!model || typeof model.id !== 'string' || model.type !== 'openai/chat-completions') continue;
+    if (seen.has(model.id)) continue;
+    seen.add(model.id);
+    const tools = Array.isArray(model.capabilities) && model.capabilities.includes('tools');
+    if (!includeIncompatible && !tools) continue;
+    out.push({
+      id: model.id,
+      name: model.info?.name,
+      context_length: model.info?.contextLength,
+      organization: model.info?.developer,
+      hosted_by: 'AI/ML API',
+      supports_tools: tools,
+      compatible_with_agent: tools,
+      incompatibility_reason: tools ? undefined : 'model does not support tool calling',
+    });
+  }
+  return out;
+}
+
 function classifyGroqModels(models: RawModel[], includeIncompatible: boolean): RawModel[] {
   return models.flatMap((model) => {
     const incompatibleFamily = /(?:whisper|orpheus|guard|compound)/i.test(model.id);
@@ -373,6 +421,13 @@ export async function fetchModels(opts: FetchOptions): Promise<FetchModelsResult
       case 'together':
         if (!apiKey) return fallbackFor('together', 'no API key');
         raws = await fetchTogetherModels(
+          { apiKey, timeoutMs, fetchImpl },
+          opts.includeIncompatible ?? false,
+        );
+        break;
+      case 'aimlapi':
+        if (!apiKey) return fallbackFor('aimlapi', 'no API key');
+        raws = await fetchAimlapiModels(
           { apiKey, timeoutMs, fetchImpl },
           opts.includeIncompatible ?? false,
         );
